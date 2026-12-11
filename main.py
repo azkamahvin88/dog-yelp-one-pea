@@ -26,7 +26,20 @@ def output_path() -> Path:
     return Path("/output/entry.txt")
 
 
+def validate_review(review: str) -> None:
+    # The brief asks for one line under 200 characters. Check both
+    # before writing anything, so a bad edit fails loudly instead of
+    # quietly producing an entry that breaks the rules.
+    if not 1 <= len(review) <= 199:
+        raise ValueError(
+            f"review must be 1-199 characters, got {len(review)}"
+        )
+    if "\n" in review or "\r" in review:
+        raise ValueError("review must be a single line")
+
+
 def main() -> None:
+    validate_review(REVIEW)
     target = output_path()
     # Create the destination folder if the runner has not made it yet.
     target.parent.mkdir(parents=True, exist_ok=True)
